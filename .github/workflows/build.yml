@@ -1,0 +1,22 @@
+name: Build EXE
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile
+        run: |
+          cl /EHsc /O2 Final_Ransomware.cpp /link user32.lib gdi32.lib gdiplus.lib shell32.lib advapi32.lib crypt32.lib mpr.lib netapi32.lib /SUBSYSTEM:WINDOWS
+          mt -manifest manifest.xml -outputresource:Final_Ransomware.exe;#1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Final_Ransomware
+          path: Final_Ransomware.exe
